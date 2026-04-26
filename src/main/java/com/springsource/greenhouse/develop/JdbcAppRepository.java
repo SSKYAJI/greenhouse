@@ -15,8 +15,6 @@
  */
 package com.springsource.greenhouse.develop;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.List;
 
 import javax.inject.Inject;
@@ -119,30 +117,22 @@ public class JdbcAppRepository implements AppRepository {
 
 	private static final String INSERT_APP_DEVELOPER = "insert into AppDeveloper (app, member) values (?, ?)";
 
-	private RowMapper<AppSummary> appSummaryMapper = new RowMapper<AppSummary>() {
-		public AppSummary mapRow(ResultSet rs, int rowNum) throws SQLException {
-			// TODO this is currently hardcoded
-			String iconUrl = "http://images.greenhouse.springsource.org/apps/icon-default-app.png";
-			return new AppSummary(rs.getString("name"), iconUrl, rs.getString("description"), rs.getString("slug"));
-		}
+	private RowMapper<AppSummary> appSummaryMapper = (rs, rowNum) -> {
+		// TODO this is currently hardcoded
+		String iconUrl = "http://images.greenhouse.springsource.org/apps/icon-default-app.png";
+		return new AppSummary(rs.getString("name"), iconUrl, rs.getString("description"), rs.getString("slug"));
 	};
 
-	private RowMapper<App> appMapper = new RowMapper<App>() {
-		public App mapRow(ResultSet rs, int rowNum) throws SQLException {
-			return new App(appSummaryMapper.mapRow(rs, rowNum), encryptor.decrypt(rs.getString("apiKey")), encryptor.decrypt(rs.getString("secret")), rs.getString("callbackUrl"));
-		}
-	};
+	private RowMapper<App> appMapper = (rs, rowNum) -> new App(appSummaryMapper.mapRow(rs, rowNum), encryptor.decrypt(rs.getString("apiKey")), encryptor.decrypt(rs.getString("secret")), rs.getString("callbackUrl"));
 
-	private RowMapper<AppForm> appFormMapper = new RowMapper<AppForm>() {
-		public AppForm mapRow(ResultSet rs, int rowNum) throws SQLException {
-			AppForm form = new AppForm();
-			form.setName(rs.getString("name"));
-			form.setDescription(rs.getString("description"));
-			form.setOrganization(rs.getString("organization"));
-			form.setWebsite(rs.getString("website"));
-			form.setCallbackUrl(rs.getString("callbackUrl"));
-			return form;
-		}
+	private RowMapper<AppForm> appFormMapper = (rs, rowNum) -> {
+		AppForm form = new AppForm();
+		form.setName(rs.getString("name"));
+		form.setDescription(rs.getString("description"));
+		form.setOrganization(rs.getString("organization"));
+		form.setWebsite(rs.getString("website"));
+		form.setCallbackUrl(rs.getString("callbackUrl"));
+		return form;
 	};
 
 }
