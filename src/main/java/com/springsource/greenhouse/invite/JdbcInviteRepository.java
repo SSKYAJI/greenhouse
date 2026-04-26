@@ -15,8 +15,6 @@
  */
 package com.springsource.greenhouse.invite;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.Map;
 
 import javax.inject.Inject;
@@ -25,7 +23,6 @@ import org.joda.time.DateTime;
 import org.joda.time.DateTimeZone;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 import com.springsource.greenhouse.account.Account;
@@ -84,12 +81,10 @@ public class JdbcInviteRepository implements InviteRepository {
 	
 	private Invite queryForInvite(String token) throws NoSuchInviteException {
 		try {
-			return jdbcTemplate.queryForObject(SELECT_INVITE, new RowMapper<Invite>() {
-				public Invite mapRow(ResultSet rs, int rowNum) throws SQLException {
-					Invitee invitee = new Invitee(rs.getString("firstName"), rs.getString("lastName"), rs.getString("email"));
-					ProfileReference sentBy = ProfileReference.textOnly(rs.getLong("sentById"), rs.getString("sentByUsername"), rs.getString("sentByFirstName"), rs.getString("sentByLastName"));
-					return new Invite(invitee, sentBy, rs.getBoolean("accepted"));
-				}
+			return jdbcTemplate.queryForObject(SELECT_INVITE, (rs, rowNum) -> {
+				Invitee invitee = new Invitee(rs.getString("firstName"), rs.getString("lastName"), rs.getString("email"));
+				ProfileReference sentBy = ProfileReference.textOnly(rs.getLong("sentById"), rs.getString("sentByUsername"), rs.getString("sentByFirstName"), rs.getString("sentByLastName"));
+				return new Invite(invitee, sentBy, rs.getBoolean("accepted"));
 			}, token, token);
 		} catch (EmptyResultDataAccessException e) {
 			throw new NoSuchInviteException(token);
