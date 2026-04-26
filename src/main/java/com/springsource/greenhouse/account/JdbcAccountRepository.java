@@ -15,8 +15,6 @@
  */
 package com.springsource.greenhouse.account;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -107,11 +105,9 @@ public class JdbcAccountRepository implements AccountRepository {
 		return EmailUtils.isEmail(signin) ? SELECT_PASSWORD_PROTECTED_ACCOUNT + " where email = ?" : SELECT_PASSWORD_PROTECTED_ACCOUNT + " where username = ?";
 	}
 
-	private RowMapper<PasswordProtectedAccount> passwordProtectedAccountMapper = new RowMapper<PasswordProtectedAccount>() {
-		public PasswordProtectedAccount mapRow(ResultSet rs, int row) throws SQLException {
-			Account account = accountMapper.mapRow(rs, row);
-			return new PasswordProtectedAccount(account, rs.getString("password"));
-		}
+	private RowMapper<PasswordProtectedAccount> passwordProtectedAccountMapper = (rs, row) -> {
+		Account account = accountMapper.mapRow(rs, row);
+		return new PasswordProtectedAccount(account, rs.getString("password"));
 	};
 
 	private static class PasswordProtectedAccount {
